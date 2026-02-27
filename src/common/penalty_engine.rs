@@ -394,7 +394,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_calc_penalty() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         let params = CalcPenaltyParams {
             days_late: "12".to_string(),
         };
@@ -416,7 +416,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_calc_penalty_with_errors() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         let params = CalcPenaltyParams {
             days_late: "-5".to_string(),  // Invalid: negative
         };
@@ -435,7 +435,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_calc_penalty_small_amount() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         let params = CalcPenaltyParams {
             days_late: "10".to_string(),
         };
@@ -456,7 +456,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_string_parsing_invalid_format() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         let params = CalcPenaltyParams {
             days_late: "not-a-number".to_string(), // Invalid format
         };
@@ -474,7 +474,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_string_parsing_with_whitespace() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         let params = CalcPenaltyParams {
             days_late: "  12.5  ".to_string(), // Test whitespace trimming
         };
@@ -497,7 +497,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_security_input_length_limit() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         // Create a string longer than 100 characters
         let long_string = "1".repeat(101);
         let params = CalcPenaltyParams {
@@ -517,7 +517,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_security_json_injection_prevention() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         let params = CalcPenaltyParams {
             days_late: r#"12", "malicious": "payload"#.to_string(),
         };
@@ -537,7 +537,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_security_xss_prevention() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         let params = CalcPenaltyParams {
             days_late: "<script>alert('xss')</script>".to_string(),
         };
@@ -558,7 +558,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_security_newline_injection_prevention() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         let params = CalcPenaltyParams {
             days_late: "12\n\nFAKE LOG ENTRY: Unauthorized access".to_string(),
         };
@@ -578,7 +578,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_security_null_byte_prevention() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         let params = CalcPenaltyParams {
             days_late: "12\0malicious".to_string(),
         };
@@ -597,7 +597,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_security_control_character_limit() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         // Create input with excessive control characters
         let malicious_input = "12\x01\x02\x03\x04\x05evil";
         let params = CalcPenaltyParams {
@@ -618,7 +618,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_security_length_truncation_in_error() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         // Create a 60-character invalid string (over the 50 error display limit but under input limit)
         let long_invalid = "not-a-number-".repeat(4) + "extra-text"; // ~60 chars of invalid input
         let params = CalcPenaltyParams {
@@ -640,7 +640,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_security_backslash_sanitization() {
-        let engine = CompatibilityEngine::new();
+        let engine = PenaltyEngine::new();
         let params = CalcPenaltyParams {
             days_late: r#"12\"malicious\"payload"#.to_string(),
         };
