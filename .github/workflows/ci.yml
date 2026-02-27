@@ -119,6 +119,15 @@ jobs:
 
           echo "🐳 Using .env for build test"
           
+          # Load image metadata from .env for validation
+          if [ -f .env ]; then
+            source .env
+          else
+            echo "❌ .env not found - cannot validate image name"
+            exit 1
+          fi
+          EXPECTED_REPO="${REGISTRY}/${APP_NAME}"
+          
           # Check what container runtime is available (podman takes precedence)
           echo "🔍 Checking available container runtimes..."
           CONTAINER_RUNTIME=""
@@ -146,8 +155,8 @@ jobs:
           echo "Checking with $CONTAINER_RUNTIME:"
           $CONTAINER_RUNTIME images || echo "$CONTAINER_RUNTIME images command failed"
           
-          if $CONTAINER_RUNTIME images --format "table {{.Repository}}:{{.Tag}}" 2>/dev/null | grep -q "penalty-engine-mcp"; then
-            echo "✅ Found image with $CONTAINER_RUNTIME"
+          if $CONTAINER_RUNTIME images --format "{{.Repository}}:{{.Tag}}" 2>/dev/null | grep -q "^${EXPECTED_REPO}:"; then
+            echo "✅ Found image with $CONTAINER_RUNTIME: ${EXPECTED_REPO}"
             FOUND=true
           fi
           
@@ -156,8 +165,8 @@ jobs:
             echo "Checking with Docker as fallback:"
             docker images || echo "Docker images command failed"
             
-            if docker images --format "table {{.Repository}}:{{.Tag}}" 2>/dev/null | grep -q "penalty-engine-mcp"; then
-              echo "✅ Found image with Docker"
+            if docker images --format "{{.Repository}}:{{.Tag}}" 2>/dev/null | grep -q "^${EXPECTED_REPO}:"; then
+              echo "✅ Found image with Docker: ${EXPECTED_REPO}"
               FOUND=true
             fi
           fi
@@ -167,8 +176,8 @@ jobs:
             echo "Checking with Podman as fallback:"
             podman images || echo "Podman images command failed"
             
-            if podman images --format "table {{.Repository}}:{{.Tag}}" 2>/dev/null | grep -q "penalty-engine-mcp"; then
-              echo "✅ Found image with Podman"
+            if podman images --format "{{.Repository}}:{{.Tag}}" 2>/dev/null | grep -q "^${EXPECTED_REPO}:"; then
+              echo "✅ Found image with Podman: ${EXPECTED_REPO}"
               FOUND=true
             fi
           fi
