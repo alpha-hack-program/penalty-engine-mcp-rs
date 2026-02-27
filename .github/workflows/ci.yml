@@ -263,16 +263,28 @@ jobs:
       - name: Login to Container Registry
         run: |
           source .env
+          # Determine container runtime (podman takes precedence)
+          CONTAINER_RUNTIME=""
+          if command -v podman &> /dev/null; then
+            echo "✅ Podman available: $(podman --version)"
+            CONTAINER_RUNTIME="podman"
+          elif command -v docker &> /dev/null; then
+            echo "✅ Docker available: $(docker --version)"
+            CONTAINER_RUNTIME="docker"
+          else
+            echo "❌ Neither Podman nor Docker found"
+            exit 1
+          fi
           # Determine registry type and login
           if [[ "${REGISTRY}" == *"quay.io"* ]]; then
             echo "Logging in to Quay.io..."
-            echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login quay.io -u "${{ secrets.REGISTRY_USER }}" --password-stdin
+            echo "${{ secrets.REGISTRY_PASSWORD }}" | $CONTAINER_RUNTIME login quay.io -u "${{ secrets.REGISTRY_USER }}" --password-stdin
           elif [[ "${REGISTRY}" == *"docker.io"* ]]; then
             echo "Logging in to Docker Hub..."
-            echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login docker.io -u "${{ secrets.REGISTRY_USER }}" --password-stdin
+            echo "${{ secrets.REGISTRY_PASSWORD }}" | $CONTAINER_RUNTIME login docker.io -u "${{ secrets.REGISTRY_USER }}" --password-stdin
           else
             echo "Logging in to custom registry..."
-            echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login "${REGISTRY}" -u "${{ secrets.REGISTRY_USER }}" --password-stdin
+            echo "${{ secrets.REGISTRY_PASSWORD }}" | $CONTAINER_RUNTIME login "${REGISTRY}" -u "${{ secrets.REGISTRY_USER }}" --password-stdin
           fi
 
       - name: Build production container image
