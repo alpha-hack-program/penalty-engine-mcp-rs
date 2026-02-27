@@ -1,0 +1,21 @@
+{
+  "dxt_version": "0.1",
+  "name": "penalty-engine-mcp-server",
+  "display_name": "Penalty Engine MCP Server",
+  "version": "2.0.2",
+  "description": "Penalty Engine MCP Server with a penalty calculation function",
+  "author": {
+    "name": "Diego Garcia"
+  },
+  "server": {
+    "type": "binary",
+    "entry_point": "stdio_server",
+    "mcp_config": {
+      "command": "${__dirname}/stdio_server",
+      "args": [],
+      "env": {}
+    }
+  },
+  "tools_generated": true,
+  "license": "MIT"
+}
